@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
 :root {
+  /* Font families from design.md */
+  --font-inter: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-dm-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-instrument-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+
   /* Colors from design.md */
   --primary: #f7f5f0;
   --on-primary: #2b2622;

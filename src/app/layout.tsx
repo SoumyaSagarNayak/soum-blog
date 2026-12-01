@@ -1,51 +1,36 @@
 import type { Metadata } from "next";
-import { Inter, DM_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const dmMono = DM_Mono({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-dm-mono",
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
-  display: "swap",
-});
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+function resolveSiteUrl(): URL {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+  const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(normalized);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: resolveSiteUrl(),
   title: {
     default: "Soum Blogs — Technical Write-Ups",
     template: "%s — Soum Blogs",
   },
   description:
-    "Classic, minimal technical write-ups and engineering notes published as PDFs, organized year-wise.",
+    "Classic, minimal technical write-ups and engineering notes published directly from the browser, organized year-wise.",
   openGraph: {
     type: "website",
     siteName: "Soum Blogs",
     title: "Soum Blogs — Technical Write-Ups",
     description:
-      "Classic, minimal technical write-ups and engineering notes published as PDFs, organized year-wise.",
+      "Classic, minimal technical write-ups and engineering notes published directly from the browser, organized year-wise.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Soum Blogs — Technical Write-Ups",
     description:
-      "Classic, minimal technical write-ups and engineering notes published as PDFs, organized year-wise.",
+      "Classic, minimal technical write-ups and engineering notes published directly from the browser, organized year-wise.",
   },
 };
 
@@ -55,10 +40,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${dmMono.variable} ${instrumentSerif.variable}`}
-    >
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap"
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-[var(--canvas)] text-[var(--ink)]">
         {children}
       </body>
