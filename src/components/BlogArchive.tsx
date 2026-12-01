@@ -180,7 +180,7 @@ export function BlogArchive({
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono-code text-[12px] leading-[16px] text-[var(--body)] bg-[var(--canvas-soft)] border border-[var(--hairline)] px-2 py-0.5 rounded-[var(--r-sm)]">
                   <Eye className="w-3 h-3 text-[var(--mute)]" />
-                  <span>Viewers: {visits.toLocaleString()}</span>
+                  <span>Viewed: {visits.toLocaleString()}</span>
                 </span>
               </div>
               <h1
