@@ -67,7 +67,7 @@ export function BlogArchive({
           setVisits(d.visits);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -192,7 +192,6 @@ export function BlogArchive({
                   letterSpacing: "-1.4px",
                 }}
               >
-                Engineering{" "}
                 <span
                   className="font-editorial italic font-normal"
                   style={{ letterSpacing: "-0.4px" }}
@@ -202,8 +201,7 @@ export function BlogArchive({
                 &amp; deep-dives.
               </h1>
               <p className="text-[var(--body)] text-[16px] leading-[24px] max-w-xl">
-                Compact, year-organized technical write-ups — click any year
-                folder to browse all articles.
+                Messy thoughts - Organized!
               </p>
             </div>
 
