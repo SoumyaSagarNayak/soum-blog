@@ -764,7 +764,12 @@ export function RichEditorModal({
               </button>
               <button
                 type="button"
-                onClick={() => setPreviewMode(true)}
+                onClick={() => {
+                  if (editor) {
+                    setEditorHtmlSnapshot(editor.getHTML());
+                  }
+                  setPreviewMode(true);
+                }}
                 className={`inline-flex items-center gap-1 font-mono-code text-[12px] px-2.5 py-1 cursor-pointer transition-colors ${
                   previewMode
                     ? "bg-[var(--primary)] text-[var(--on-primary)]"
@@ -794,7 +799,7 @@ export function RichEditorModal({
           className="flex-1 min-h-0 flex flex-col overflow-hidden"
         >
           <div className="flex-1 min-h-0 overflow-y-auto">
-            {previewMode ? (
+            {previewMode && (
               <div className="max-w-[780px] mx-auto px-5 py-8">
                 <p className="font-mono-code text-[12px] text-[var(--mute)] mb-2">
                   {formatOrdinalDate(publishedDate)} · {selectedYear} · {readTime}
@@ -807,6 +812,22 @@ export function RichEditorModal({
                     {summary}
                   </p>
                 )}
+                {tagsInput.trim() && (
+                  <div className="flex flex-wrap gap-1.5 mb-5">
+                    {tagsInput
+                      .split(",")
+                      .map(normalizeTag)
+                      .filter(Boolean)
+                      .map((tag) => (
+                        <span
+                          key={tag}
+                          className="font-mono-code text-[12px] text-[var(--body-strong)] bg-[var(--canvas-soft)] border border-[var(--hairline)] px-2 py-0.5 rounded-[var(--r-sm)]"
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                  </div>
+                )}
                 {coverImage && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -816,13 +837,22 @@ export function RichEditorModal({
                     style={{ borderRadius: "var(--r-md)" }}
                   />
                 )}
-                <div
-                  className="blog-prose pt-4 border-t border-[var(--hairline)]"
-                  dangerouslySetInnerHTML={{ __html: editorHtmlSnapshot }}
-                />
+                <div className="blog-prose pt-4 border-t border-[var(--hairline)]">
+                  {editorHtmlSnapshot && editorHtmlSnapshot !== "<p></p>" ? (
+                    <div
+                      dangerouslySetInnerHTML={{ __html: editorHtmlSnapshot }}
+                    />
+                  ) : (
+                    <p className="font-mono-code text-[13px] text-[var(--mute)]">
+                      Nothing written yet — switch to Write to compose your
+                      article.
+                    </p>
+                  )}
+                </div>
               </div>
-            ) : (
-              <>
+            )}
+
+            <div className={previewMode ? "hidden" : ""}>
                 {/* Metadata Bar */}
                 <div
                   className="space-y-3 border-b border-[var(--hairline)]"
@@ -1551,8 +1581,7 @@ export function RichEditorModal({
                 <div className="bg-[var(--canvas)] min-h-[300px] pb-10">
                   <EditorContent editor={editor} />
                 </div>
-              </>
-            )}
+            </div>
           </div>
 
           {/* Pinned Footer */}

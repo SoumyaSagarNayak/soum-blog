@@ -10,8 +10,10 @@ import type { ArchiveData, BlogPost } from "@/types/blog";
 
 const YEARS_KEY = "soum_blogs:years";
 const POSTS_KEY = "soum_blogs:posts";
+const VISITS_KEY = "soum_blogs:visits";
 const GH_YEARS_PATH = "data/years.json";
 const GH_POSTS_PATH = "data/posts.json";
+const GH_STATS_PATH = "data/stats.json";
 const LOCAL_DB_PATH = path.join(process.cwd(), ".data", "blogs.json");
 
 function getRedisClient(): Redis | null {
@@ -21,27 +23,46 @@ function getRedisClient(): Redis | null {
   return new Redis({ url, token });
 }
 
-async function readLocalStore(): Promise<{ years: number[]; posts: BlogPost[] }> {
+async function readLocalStore(): Promise<{
+  years: number[];
+  posts: BlogPost[];
+  visits: number;
+}> {
   try {
     const raw = await fs.readFile(LOCAL_DB_PATH, "utf8");
-    const parsed = JSON.parse(raw) as { years?: number[]; posts?: BlogPost[] };
+    const parsed = JSON.parse(raw) as {
+      years?: number[];
+      posts?: BlogPost[];
+      visits?: number;
+    };
     const years =
       Array.isArray(parsed.years) && parsed.years.length > 0
         ? parsed.years
         : [new Date().getFullYear()];
     const posts = Array.isArray(parsed.posts) ? parsed.posts : [];
-    return { years, posts };
+    const visits = typeof parsed.visits === "number" ? parsed.visits : 0;
+    return { years, posts, visits };
   } catch {
-    return { years: [new Date().getFullYear()], posts: [] };
+    return { years: [new Date().getFullYear()], posts: [], visits: 0 };
   }
 }
 
 async function writeLocalStore(data: {
   years: number[];
   posts: BlogPost[];
+  visits?: number;
 }): Promise<void> {
   await fs.mkdir(path.dirname(LOCAL_DB_PATH), { recursive: true });
-  await fs.writeFile(LOCAL_DB_PATH, JSON.stringify(data, null, 2), "utf8");
+  let visits = data.visits;
+  if (visits === undefined) {
+    const existing = await readLocalStore();
+    visits = existing.visits;
+  }
+  await fs.writeFile(
+    LOCAL_DB_PATH,
+    JSON.stringify({ years: data.years, posts: data.posts, visits }, null, 2),
+    "utf8"
+  );
 }
 
 function sortYearsDesc(years: number[]): number[] {
@@ -406,4 +427,59 @@ export async function togglePostLike(
   if (updatedLikes === null) return null;
   await writeLocalStore({ years: local.years, posts: nextPosts });
   return updatedLikes;
+}
+
+export async function getSiteVisits(): Promise<number> {
+  const gh = getGithubConfig();
+  if (gh) {
+    const statsRes = await readGithubJson<{ visits: number }>(
+      gh,
+      GH_STATS_PATH,
+      { visits: 0 }
+    );
+    return statsRes.data.visits ?? 0;
+  }
+
+  const redis = getRedisClient();
+  if (redis) {
+    const count = await redis.get<number>(VISITS_KEY);
+    return typeof count === "number" ? count : 0;
+  }
+
+  const local = await readLocalStore();
+  return local.visits;
+}
+
+export async function incrementSiteVisits(): Promise<number> {
+  const gh = getGithubConfig();
+  if (gh) {
+    const statsRes = await readGithubJson<{ visits: number }>(
+      gh,
+      GH_STATS_PATH,
+      { visits: 0 }
+    );
+    const nextVisits = (statsRes.data.visits ?? 0) + 1;
+    await writeGithubJson(
+      gh,
+      GH_STATS_PATH,
+      { visits: nextVisits },
+      statsRes.sha,
+      `Increment site visits (${nextVisits})`
+    );
+    return nextVisits;
+  }
+
+  const redis = getRedisClient();
+  if (redis) {
+    return await redis.incr(VISITS_KEY);
+  }
+
+  const local = await readLocalStore();
+  const nextVisits = local.visits + 1;
+  await writeLocalStore({
+    years: local.years,
+    posts: local.posts,
+    visits: nextVisits,
+  });
+  return nextVisits;
 }

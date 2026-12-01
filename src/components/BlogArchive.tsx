@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Eye,
   Folder,
   FolderPlus,
   Heart,
@@ -25,16 +26,19 @@ interface BlogArchiveProps {
   initialYears: number[];
   initialPosts: BlogPost[];
   initialIsOwner: boolean;
+  initialVisits: number;
 }
 
 export function BlogArchive({
   initialYears,
   initialPosts,
   initialIsOwner,
+  initialVisits,
 }: BlogArchiveProps) {
   const [years, setYears] = useState<number[]>(initialYears);
   const [posts, setPosts] = useState<BlogPost[]>(initialPosts);
   const [isOwner, setIsOwner] = useState<boolean>(initialIsOwner);
+  const [visits, setVisits] = useState<number>(initialVisits);
 
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [yearModalOpen, setYearModalOpen] = useState(false);
@@ -50,6 +54,21 @@ export function BlogArchive({
   const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const hasRecordedVisit = useRef(false);
+
+  useEffect(() => {
+    if (hasRecordedVisit.current) return;
+    hasRecordedVisit.current = true;
+    fetch("/api/visits", { method: "POST" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { visits?: number } | null) => {
+        if (d && typeof d.visits === "number") {
+          setVisits(d.visits);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -152,9 +171,18 @@ export function BlogArchive({
         <section className="border-b border-[var(--hairline)] px-4 py-10 sm:px-6 sm:py-12">
           <div className="max-w-[1200px] mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <p className="font-mono-code text-[12px] leading-[16px] text-[var(--mute)] uppercase tracking-wide mb-3">
-                Technical Writing
-              </p>
+              <div className="flex flex-wrap items-center gap-3 mb-3">
+                <p className="font-mono-code text-[12px] leading-[16px] text-[var(--mute)] uppercase tracking-wide">
+                  Technical Writing
+                </p>
+                <span className="font-mono-code text-[12px] leading-[16px] text-[var(--mute)]">
+                  ·
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-mono-code text-[12px] leading-[16px] text-[var(--body)] bg-[var(--canvas-soft)] border border-[var(--hairline)] px-2 py-0.5 rounded-[var(--r-sm)]">
+                  <Eye className="w-3 h-3 text-[var(--mute)]" />
+                  <span>Viewers: {visits.toLocaleString()}</span>
+                </span>
+              </div>
               <h1
                 className="text-[var(--ink)] mb-3"
                 style={{
