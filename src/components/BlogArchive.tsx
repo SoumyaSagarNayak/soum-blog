@@ -186,7 +186,7 @@ export function BlogArchive({
                   letterSpacing: "-1.4px",
                 }}
               >
-                &amp; deep-dives.
+                deep-dives.
               </h1>
               <p className="text-[var(--body)] text-[16px] leading-[24px] max-w-xl">
                 Messy thoughts - Organized!
