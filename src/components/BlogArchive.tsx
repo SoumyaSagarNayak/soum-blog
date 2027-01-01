@@ -186,12 +186,6 @@ export function BlogArchive({
                   letterSpacing: "-1.4px",
                 }}
               >
-                <span
-                  className="font-editorial italic font-normal"
-                  style={{ letterSpacing: "-0.4px" }}
-                >
-                  notes
-                </span>{" "}
                 &amp; deep-dives.
               </h1>
               <p className="text-[var(--body)] text-[16px] leading-[24px] max-w-xl">
