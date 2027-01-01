@@ -172,12 +172,6 @@ export function BlogArchive({
           <div className="max-w-[1200px] mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <div className="flex flex-wrap items-center gap-3 mb-3">
-                <p className="font-mono-code text-[12px] leading-[16px] text-[var(--mute)] uppercase tracking-wide">
-                  Technical Writing
-                </p>
-                <span className="font-mono-code text-[12px] leading-[16px] text-[var(--mute)]">
-                  ·
-                </span>
                 <span className="inline-flex items-center gap-1.5 font-mono-code text-[12px] leading-[16px] text-[var(--body)] bg-[var(--canvas-soft)] border border-[var(--hairline)] px-2 py-0.5 rounded-[var(--r-sm)]">
                   <Eye className="w-3 h-3 text-[var(--mute)]" />
                   <span>Viewed: {visits.toLocaleString()}</span>
